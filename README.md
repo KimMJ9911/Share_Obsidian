@@ -22,76 +22,77 @@ Window 용은 빌드가 필요합니다.
 
 ## 요구 사항
 
-- Python 3.9+
 - [Git](https://git-scm.com/) (PATH에 등록되어 있어야 함)
-- `pip install pyyaml`
+- 소스로 실행할 때만: Python 3.9+, `pip install pyyaml keyring`
 
 ## 사용법
 
-1. GitHub에 공유용 레포를 만들고 로컬에 `git clone`
-2. `config.example.yml`을 `config.yaml`로 복사한 뒤 `vault_path`, `repo_path` 등을 채움
-   (Windows 경로는 `C:/Users/me/vault`처럼 슬래시를 사용하세요)
-3. 공유하고 싶은 노트의 프론트매터에 태그 추가:
+1. GitHub에 공유용 레포를 만듭니다. 직접 `git clone`할 필요는 없습니다.
+2. 앱을 실행합니다. 소스로 실행하려면 `python3 obsidian_share_gui.py`를 사용하세요.
+3. **Vault**를 고릅니다. 옵시디언에 등록된 vault는 목록에 자동으로 나옵니다.
+4. **GitHub 레포** 주소(`계정/레포`도 가능)를 입력하고 **연결**을 누릅니다.
+5. 비공개 레포이거나 노트를 올리려면 **GitHub 로그인** 또는 **토큰 입력**을 한 번 해둡니다.
+6. **공유 노트 선택**에서 노트나 폴더를 체크하고 **저장하고 올리기**를 누릅니다.
+   체크하면 노트 맨 위에 아래 속성이 추가됩니다. 옵시디언에서 직접 써도 됩니다.
    ```yaml
    ---
    share: true
    ---
    ```
-4. 실행:
-   ```bash
-   python3 obsidian_share.py -c config.yaml --dry-run   # 변경 사항 미리보기
-   python3 obsidian_share.py -c config.yaml             # 복사 + commit + push
-   python3 obsidian_share.py -c config.yaml --pull      # 레포 -> vault 가져오기
-   ```
-   또는 GUI로:
-   ```bash
-   python3 obsidian_share_gui.py
-   ```
 
-## 여러 vault, 하나의 레포
+설정은 vault별로 자동 저장되고, 레포 사본은 앱이 알아서 관리합니다.
 
-`config.yaml`마다 `repo_path`는 같게 두고 `branch`만 다르게 설정하면, 서로 다른 vault를 브랜치별로 구분해서 같은 레포에 공유할 수 있습니다.
+### 로그인
 
-```yaml
-# config-work.yaml
-repo_path: "/path/to/shared-repo"
-branch: "work-vault"
-```
-```yaml
-# config-personal.yaml
-repo_path: "/path/to/shared-repo"
-branch: "personal-vault"
-```
+- **GitHub 로그인**: 브라우저로 로그인합니다. Git for Windows에 포함된 [Git Credential Manager](https://aka.ms/gcm/latest)를 사용하며, macOS에서는 따로 설치해야 합니다.
+- **토큰 입력**: GitHub Personal Access Token을 Windows 자격 증명 관리자 또는 macOS 키체인에 저장합니다. 설정 파일에는 저장하지 않습니다.
 
-## Windows exe 빌드
+### 여러 기기에서 쓸 때
 
-```
-build_exe.bat
-```
-`dist\ObsidianShare.exe`가 생성됩니다. exe를 어디로 옮기든 같은 폴더에 `config.yaml`을 함께 두면 자동으로 불러옵니다.
+- 다른 기기에서 올린 내용이 있으면 먼저 **레포에서 불러오기**를 해야 올릴 수 있습니다.
+- 나만 고친 노트는 불러와도 그대로 유지됩니다. 양쪽에서 모두 고친 노트는 어느 쪽을 쓸지 물어봅니다.
+- 덮어쓰는 노트는 아래 저장 위치의 `backups` 폴더에 백업합니다.
+- 이 기기로 불러온 적이 없는 노트는 레포에서 지우지 않습니다.
+- 1.2.0 이하 버전과 함께 쓰지 말고 모든 기기를 같은 버전으로 업데이트하세요.
 
-## macOS 앱/dmg 빌드
+### 여러 vault, 하나의 레포
+
+vault마다 같은 레포 주소를 넣고 **브랜치** 이름만 다르게 지정하세요. 없는 이름을 입력하면 올릴 때 새로 만듭니다.
+
+### 저장 위치
+
+| OS | 경로 |
+|---|---|
+| Windows | `%APPDATA%\ObsidianShare` |
+| macOS | `~/Library/Application Support/ObsidianShare` |
+
+## 기존 config.yaml 사용자
+
+실행 파일 옆에 `config.yaml`이 있으면 처음 실행할 때 가져올지 물어봅니다. **yml 가져오기** 버튼으로 직접 고를 수도 있습니다. 토큰은 운영체제 보관소로 옮겨지지만 기존 파일은 수정하지 않으므로, 가져온 뒤 파일을 지우거나 `github_token` 값을 비워주세요.
+
+## CLI
 
 ```bash
-./build_macos.sh
+python3 obsidian_share.py --dry-run          # 변경 사항 미리보기
+python3 obsidian_share.py                    # 복사 + commit + push
+python3 obsidian_share.py --pull             # 레포 -> vault 가져오기
+python3 obsidian_share.py --vault <경로>      # GUI에 저장된 다른 vault 사용
+python3 obsidian_share.py -c config.yaml     # 기존 YAML 설정 사용
 ```
-`dist/ObsidianShare.app`과 `ObsidianShare.dmg`가 생성됩니다. 미서명(unsigned) 빌드라 처음 열 때 우클릭 → "열기"로 Gatekeeper 경고를 한 번 통과해야 합니다. `.app`을 어디로 옮기든 같은 폴더에 `config.yaml`을 함께 두면 자동으로 불러옵니다.
 
-## 설정 항목
+YAML 항목은 `config.example.yml`의 주석을 참고하세요.
 
-`config.example.yml`에 각 항목에 대한 설명이 주석으로 달려 있습니다.
+## 빌드
 
-| 키 | 설명 |
-|---|---|
-| `vault_path` | 옵시디언 vault 루트 경로 |
-| `repo_path` | 미리 `git clone`해둔 공유용 레포의 로컬 경로 |
-| `branch` | 이 vault 전용 브랜치 (없으면 새로 생성, 비워두면 전환 안 함) |
-| `share_key` | 공유 여부를 판단할 프론트매터 키 (기본 `share`) |
-| `flatten` | true면 폴더 구조 없이 파일명만으로 평탄화 |
-| `target_subdir` | 레포 안에서 노트를 넣을 하위 폴더 |
-| `commit_message` | 커밋 메시지 템플릿 (`{count}`는 변경 파일 수) |
-| `auto_push` | 커밋 후 자동 push 여부 |
+- Windows: `build_exe.bat` → `dist\ObsidianShare.exe`
+- macOS: `./build_macos.sh` → `dist/ObsidianShare.app`, `ObsidianShare.dmg` (미서명 빌드라 처음 열 때 우클릭 → "열기" 필요)
 
+## 테스트
+
+```bash
+pip install pytest pytest-xdist
+python3 -m pytest tests -n auto
+```
 ## License
 
 MIT License — see [LICENSE](LICENSE).

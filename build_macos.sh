@@ -4,8 +4,8 @@
 set -e
 cd "$(dirname "$0")"
 
-echo "[1/4] Installing required packages (pyyaml, pyinstaller)..."
-python3 -m pip install --upgrade pip pyyaml pyinstaller
+echo "[1/4] Installing required packages (pyyaml, keyring, pyinstaller)..."
+python3 -m pip install --upgrade pip pyyaml keyring pyinstaller
 
 echo "[2/4] Building .app with PyInstaller..."
 rm -rf build dist
@@ -21,4 +21,4 @@ rm -rf dmg_staging
 
 echo "[4/4] Done."
 echo "Output: dist/ObsidianShare.app and ObsidianShare.dmg"
-echo "Keep config.yaml next to the app (or use Browse in the GUI) to load settings."
+echo "Settings are saved automatically per user. No config file is needed."
