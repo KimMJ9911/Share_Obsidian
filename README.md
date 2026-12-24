@@ -17,8 +17,9 @@
 
 ## 다운로드
 
-빌드 없이 바로 쓰고 싶다면 [Releases](https://github.com/KimMJ9911/Share_Obsidian/releases)에서 macOS용 `.dmg`를 받으세요.
-Window 용은 빌드가 필요합니다.
+빌드 없이 바로 쓰고 싶다면 [Releases](https://github.com/KimMJ9911/Share_Obsidian/releases)에서 Windows용 `ObsidianShare.exe`를 받으세요. 서명하지 않은 파일이라 경고가 나오면 **추가 정보 → 실행**을 누르세요.
+
+macOS용 1.3.0 이상 `.dmg`가 Releases에 없다면 아래 [빌드](#빌드) 방법으로 직접 만들어 주세요. 1.2.0 이하 버전은 Windows와 함께 쓰면 하위 폴더의 노트가 레포에서 삭제될 수 있습니다.
 
 ## 요구 사항
 
